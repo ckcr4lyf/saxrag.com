@@ -3,7 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hong Kong Months</title>
+<title>Hong Kong Temperatures by Month, 1884–Today</title>
+<meta name="description" content="Daily Hong Kong Observatory temperatures for every month since 1884: compare any year's daily high, low and mean against the last decade, see each month's rank, and track the month in progress.">
+<link rel="canonical" href="https://www.saxrag.com/utils/hko.html">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.saxrag.com/utils/hko.html">
+<meta property="og:title" content="Hong Kong Temperatures by Month, 1884–Today">
+<meta property="og:description" content="Daily HKO temperatures for every month since 1884. Compare years, see rankings, and follow the month in progress.">
+<meta name="twitter:card" content="summary">
 <style>
   :root {
     --ground: #f3f5f6;
@@ -707,7 +714,7 @@ function showMonth(all, month) {
   }
   const view = monthView(all, month);
   const first = Object.keys(view.years).sort()[0];
-  document.title = `Hong Kong ${MON}s`;
+  document.title = `Hong Kong ${MON} Temperatures, 1884–Today`;
   document.getElementById("h1").textContent = `Hong Kong ${MON}s`;
   document.getElementById("yearly-title").textContent = `${MON}s side by side`;
   document.getElementById("hist-title").textContent = `Every ${MON} since ${first}`;
