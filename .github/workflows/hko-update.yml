@@ -1,0 +1,43 @@
+# Daily refresh of the HKO temperature data behind /utils/hko.html.
+# scripts/hko-update.mjs fetches from the HKO Open Data API and writes
+# static/utils/hko.local.json; curl then uploads it to R2 as assets/hko/daily.json.
+#
+# Repo secrets needed (an R2 API token with write access to the "assets" bucket):
+#   R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ENDPOINT (https://<account id>.r2.cloudflarestorage.com)
+name: HKO data
+
+on:
+  schedule:
+    # 01:30 Hong Kong time. RYES publishes the previous day's report at ~00:15.
+    - cron: "30 17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hko-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch from HKO
+        run: node scripts/hko-update.mjs
+
+      - name: Upload to R2
+        env:
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        # Short cache so a fresh upload shows up within minutes, not R2's 4h default.
+        run: |
+          curl --fail-with-body -sS -X PUT \
+            --aws-sigv4 "aws:amz:auto:s3" --user "$R2_ACCESS_KEY_ID:$R2_SECRET_ACCESS_KEY" \
+            -H "Content-Type: application/json" -H "Cache-Control: public, max-age=300" \
+            --data-binary @static/utils/hko.local.json \
+            "$R2_ENDPOINT/assets/hko/daily.json"
