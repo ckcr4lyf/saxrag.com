@@ -1,2 +1,4 @@
 public
 /sandbox/
+# Local copy of the HKO data (production reads it from R2)
+static/utils/*.local.json

@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hong Kong Months</title>
+<style>
+  :root {
+    --ground: #f3f5f6;
+    --surface: #ffffff;
+    --ink: #121820;
+    --ink-2: #4b5662;
+    --ink-3: #75808b;
+    --rule: #dbe0e4;
+    --grid: #e8ecef;
+    --ctx: #b3bcc4;
+    --accent: #e0532a;
+    --accent-soft: #fbe3da;
+    --window: #eef1f3;
+    --c1: #2a78d6; --c2: #eb6834; --c3: #1baf7a; --c4: #eda100;
+    --c5: #e87ba4; --c6: #008300; --c7: #4a3aa7; --c8: #e34948;
+    --display: "Roboto Condensed", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --ground: #101417;
+      --surface: #182025;
+      --ink: #eef2f5;
+      --ink-2: #b0bbc5;
+      --ink-3: #84909b;
+      --rule: #2b343b;
+      --grid: #232b31;
+      --ctx: #4f5b65;
+      --accent: #f06a3c;
+      --accent-soft: #3d2219;
+      --window: #1e272d;
+      --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500;
+      --c5: #d55181; --c6: #008300; --c7: #9085e9; --c8: #e66767;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ground: #101417;
+    --surface: #182025;
+    --ink: #eef2f5;
+    --ink-2: #b0bbc5;
+    --ink-3: #84909b;
+    --rule: #2b343b;
+    --grid: #232b31;
+    --ctx: #4f5b65;
+    --accent: #f06a3c;
+    --accent-soft: #3d2219;
+    --window: #1e272d;
+    --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500;
+    --c5: #d55181; --c6: #008300; --c7: #9085e9; --c8: #e66767;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 16px/1.5 var(--body);
+    padding: 32px 16px 48px;
+  }
+  .page { max-width: 980px; margin: 0 auto; display: grid; gap: 28px; }
+
+  header { display: grid; gap: 6px; }
+  .eyebrow {
+    font: 600 13px/1 var(--display);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center;
+  }
+  .source { display: inline-flex; align-items: center; gap: 6px; }
+  .source::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-3); }
+  .source.live::before { background: #0ca30c; }
+  h1 {
+    font: 700 clamp(40px, 7vw, 64px)/0.95 var(--display);
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .lede { margin: 6px 0 0; color: var(--ink-2); max-width: 62ch; text-wrap: pretty; }
+  .lede strong { color: var(--ink); }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+  .group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .group-label {
+    font: 600 12px/1 var(--display); letter-spacing: .1em; text-transform: uppercase;
+    color: var(--ink-3); margin-right: 4px;
+  }
+  button.chip {
+    font: 600 15px/1 var(--display);
+    letter-spacing: .02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    background: transparent;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+  button.chip:disabled { opacity: .45; cursor: not-allowed; }
+  button.chip:hover:not(:disabled) { border-color: var(--ink-3); color: var(--ink); }
+  button.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+  button.chip.year[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--c) 16%, var(--surface));
+    border-color: var(--c);
+    color: var(--ink);
+  }
+  button.chip.year[aria-pressed="true"]::before {
+    content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--c); margin-right: 6px; vertical-align: 1px;
+  }
+  button.chip.year.primary { box-shadow: inset 0 0 0 1px var(--c); }
+  .hint { font-size: 13px; color: var(--ink-3); margin-left: 4px; }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .stat { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; align-content: start; }
+  .stat .k { font: 600 12px/1.2 var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .stat .v { font: 600 34px/1.05 var(--display); font-variant-numeric: tabular-nums; }
+  .stat .v small { font-size: 18px; color: var(--ink-2); font-weight: 500; }
+  .stat .n { font-size: 14px; color: var(--ink-2); }
+
+  section.panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 18px 18px 10px;
+    display: grid; gap: 8px;
+  }
+  .panel h2 { font: 600 22px/1.15 var(--display); margin: 0; letter-spacing: .01em; }
+  .panel .sub { margin: 0; color: var(--ink-2); font-size: 14px; }
+  .key { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--ink-2); }
+  .key span { display: inline-flex; align-items: center; gap: 6px; }
+  .key i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--ctx); }
+  .key i.mean { height: 0; border-top: 2px solid var(--ink); background: none; width: 12px; }
+
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { font: 12px var(--body); fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .chart text.lbl { font: 600 14px var(--display); fill: var(--ink); }
+  .tip {
+    position: absolute; pointer-events: none; z-index: 2;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    box-shadow: 0 6px 20px rgb(0 0 0 / .12);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px; line-height: 1.4;
+    color: var(--ink-2);
+    min-width: 170px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tip b { color: var(--ink); font-weight: 600; }
+  .tip .t { font: 600 15px var(--display); color: var(--ink); margin-bottom: 2px; }
+  .tip .row { display: flex; justify-content: space-between; gap: 14px; }
+  .tip .sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+  details { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 12px 18px; }
+  summary { cursor: pointer; font: 600 17px var(--display); letter-spacing: .02em; }
+  .table-wrap { overflow-x: auto; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+  th, td { text-align: right; padding: 4px 10px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { font: 600 12px var(--display); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  td.hot { color: var(--accent); font-weight: 600; }
+
+  footer { font-size: 13px; color: var(--ink-3); }
+  footer a { color: var(--ink-2); }
+  .status { color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="eyebrow">
+      <span>Hong Kong Observatory · Tsim Sha Tsui</span>
+      <span class="source" id="source"></span>
+    </div>
+    <h1 id="h1">Hong Kong Months</h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <div class="controls">
+    <div class="group" role="group" aria-label="Month" id="months">
+      <span class="group-label">Month</span>
+    </div>
+    <div class="group" role="group" aria-label="Measure">
+      <span class="group-label">Measure</span>
+      <button class="chip metric" id="m-mean" data-m="0" aria-pressed="true">Daily mean</button>
+      <button class="chip metric" id="m-max" data-m="1" aria-pressed="false">Daily high</button>
+      <button class="chip metric" id="m-min" data-m="2" aria-pressed="false">Daily low</button>
+    </div>
+    <div class="group" role="group" aria-label="Highlighted year" id="years">
+      <span class="group-label">Year</span>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="panel">
+    <h2 id="daily-title">Day by day</h2>
+    <p class="sub" id="daily-sub"></p>
+    <div class="key" id="daily-key"></div>
+    <div class="chart" id="daily"></div>
+  </section>
+
+  <section class="panel">
+    <h2 id="yearly-title">Side by side</h2>
+    <p class="sub">Each bar runs from the month's average daily low to its average daily high. The tick marks the average daily mean. Click a bar to highlight that year; Ctrl/⌘-click to add or remove years.</p>
+    <div class="chart" id="yearly"></div>
+  </section>
+
+  <section class="panel">
+    <h2 id="hist-title">Every year on record</h2>
+    <p class="sub" id="hist-sub"></p>
+    <div class="chart" id="history"></div>
+  </section>
+
+  <details>
+    <summary id="table-title">Daily readings</summary>
+    <div class="table-wrap"><table id="table"></table></div>
+  </details>
+
+  <footer>
+    Data: <a href="https://data.weather.gov.hk/weatherAPI/doc/files/HKO_Open_Data_API_Documentation.pdf" target="_blank" rel="noopener">HKO Open Data API</a>,
+    Climate Station data (CLMTEMP, CLMMAXT, CLMMINT) for station HKO. No records for 1940–1946.
+    The month in progress comes from the daily Weather and Radiation Level Report (RYES): highs and lows only, provisional until HKO publishes the month.
+    <br>Source: <a href="https://github.com/ckcr4lyf/saxrag.com" target="_blank" rel="noopener">github.com/ckcr4lyf/saxrag.com</a>
+  </footer>
+</div>
+
+<script>
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+  "August", "September", "October", "November", "December"];
+// The selected month (1–12) and its names. Set by showMonth().
+let MONTH, MON, MON3, NDAYS;
+const monthLen = (yr, m = MONTH) => new Date(Date.UTC(Number(yr), m, 0)).getUTCDate();
+// Production reads the JSON from R2; anywhere else (zola serve) reads the local
+// copy that `node scripts/hko-update.mjs` writes. The format is described there.
+const DATA_URL = /(^|\.)saxrag\.com$/.test(location.hostname)
+  ? "https://assets.saxrag.com/hko/daily.json"
+  : "/utils/hko.local.json";
+const DAY = 864e5;
+
+// Unpack the file into plain per-day arrays of degrees (null = no reading).
+function decode(f) {
+  const undelta = (a) => { let p = 0; return a.map((v) => (v == null ? null : (p += v))); };
+  const h = undelta(f.h), l = undelta(f.l);
+  const mean = f.r.map((r, i) => (r == null ? (f.o?.[i] ?? null) : r + Math.round((h[i] + l[i]) / 2)));
+  const deg = (v) => (v == null ? null : v / 10);
+  return {
+    fetched: f.fetched,
+    start: Date.parse(f.start),
+    provFrom: f.provisionalFrom ? Math.round((Date.parse(f.provisionalFrom) - Date.parse(f.start)) / DAY) : Infinity,
+    days: h.map((_, i) => [deg(mean[i]), deg(h[i]), deg(l[i])]),
+  };
+}
+
+// Slice one calendar month out of every year, in the shape the charts use:
+// years[y] = [[mean, high, low] per day], provisional[y] = days through.
+function monthView(all, month) {
+  const years = {}, provisional = {};
+  const nd = new Date(Date.UTC(2000, month, 0)).getUTCDate(); // 29 for February
+  all.days.forEach((row, i) => {
+    const d = new Date(all.start + i * DAY);
+    if (d.getUTCMonth() + 1 !== month || row.every((v) => v == null)) return;
+    const y = String(d.getUTCFullYear());
+    (years[y] ??= Array.from({ length: nd }, () => [null, null, null]))[d.getUTCDate() - 1] = row;
+    if (i >= all.provFrom) provisional[y] = d.getUTCDate();
+  });
+  return { fetched: all.fetched, years, provisional };
+}
+
+// Open on the month that ended most recently, unless it's well into the next one.
+function defaultMonth(all) {
+  const last = new Date(all.start + (all.days.length - 1) * DAY - 9 * DAY);
+  return last.getUTCMonth() + 1;
+}
+const METRIC = ["mean", "high", "low"];
+const SVGNS = "http://www.w3.org/2000/svg";
+
+// picked: highlighted years in pick order. year: the one the stats and table describe.
+// slots: palette slot per picked year, kept while it stays picked so colours don't shuffle.
+const state = { data: null, metric: 0, year: null, window: [], picked: [], slots: {} };
+const MAX_PICKS = 8;
+
+const avg = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;
+const f1 = (v) => (v == null ? "—" : v.toFixed(1));
+const col = (y, i) => state.data.years[y].map((r) => r[i]);
+const present = (xs) => xs.filter((v) => v != null);
+
+function summarise(y) {
+  const days = state.data.years[y];
+  const means = present(col(y, 0)), highs = present(col(y, 1)), lows = present(col(y, 2));
+  const hi = Math.max(...highs), lo = Math.min(...lows);
+  return {
+    count: Math.max(means.length, highs.length),
+    mean: means.length ? avg(means) : null,
+    high: highs.length ? avg(highs) : null,
+    low: lows.length ? avg(lows) : null,
+    peak: hi, peakDay: days.findIndex((r) => r[1] === hi) + 1,
+    trough: lo, troughDay: days.findIndex((r) => r[2] === lo) + 1,
+  };
+}
+
+function prepare(data) {
+  state.data = data;
+  const all = Object.keys(data.years).sort();
+  // Only count months with a near-complete record toward rankings.
+  data.summary = {};
+  for (const y of all) data.summary[y] = summarise(y);
+  data.ranked = all.filter((y) => data.summary[y].mean != null && data.summary[y].count >= NDAYS - 3)
+    .sort((a, b) => data.summary[b].mean - data.summary[a].mean);
+  // Ten complete months, plus the current one while it's still provisional.
+  const complete = all.filter((y) => !data.provisional[y]);
+  data.latestComplete = complete.at(-1);
+  state.window = [...complete.slice(-10), ...all.filter((y) => data.provisional[y])];
+  pick(state.window.at(-1), false);
+}
+
+const isProvisional = (y) => Boolean(state.data.provisional[y]);
+
+const hasMean = (yr) => state.data.summary[yr].mean != null;
+
+// Provisional months carry no daily mean, so fall back to the daily high.
+function fitMetric() {
+  if (state.metric === 0 && !state.picked.some(hasMean)) state.metric = 1;
+}
+
+// A lone year keeps the page accent; several get fixed palette slots. The first
+// pick takes the orange slot so it doesn't change colour when a second is added.
+function colorOf(yr) {
+  return state.picked.length === 1 ? "var(--accent)" : `var(--c${state.slots[yr] + 1})`;
+}
+
+function pick(yr, additive) {
+  if (!additive) {
+    state.picked = [yr];
+    state.slots = { [yr]: 1 };
+    state.year = yr;
+  } else if (state.picked.includes(yr)) {
+    if (state.picked.length === 1) return;
+    state.picked = state.picked.filter((p) => p !== yr);
+    delete state.slots[yr];
+    if (state.year === yr) state.year = state.picked.at(-1);
+  } else {
+    if (state.picked.length >= MAX_PICKS) return;
+    const used = new Set(Object.values(state.slots));
+    let slot = 0;
+    while (used.has(slot)) slot++;
+    state.picked.push(yr);
+    state.slots[yr] = slot;
+    state.year = yr;
+  }
+  fitMetric();
+  if (document.querySelector("button.year")) drawAll();
+}
+
+const isAdditive = (e) => e.ctrlKey || e.metaKey;
+
+function el(tag, attrs = {}, parent) {
+  const n = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function niceDomain(vals, step) {
+  return [Math.floor(Math.min(...vals) / step) * step, Math.ceil(Math.max(...vals) / step) * step];
+}
+
+function placeTip(tip, host, px, py) {
+  const w = tip.offsetWidth, h = tip.offsetHeight, W = host.clientWidth;
+  let left = px + 14;
+  if (left + w > W) left = px - w - 14;
+  tip.style.left = `${Math.max(0, left)}px`;
+  tip.style.top = `${Math.max(0, py - h - 10)}px`;
+}
+
+// Charts are built detached and swapped in whole: emptying a host first lets the
+// page shrink mid-redraw, and the browser clamps the scroll position.
+function makeTip() {
+  const tip = document.createElement("div");
+  tip.className = "tip";
+  tip.hidden = true;
+  return tip;
+}
+
+/* ---------- Day-by-day line chart ---------- */
+function drawDaily() {
+  const host = document.getElementById("daily");
+  const m = state.metric, picked = state.picked, win = state.window;
+  const W = host.clientWidth, H = Math.round(Math.max(260, Math.min(420, W * 0.46)));
+  const pad = { t: 14, r: 52, b: 30, l: 34 };
+  const vals = present(win.flatMap((y) => col(y, m)));
+  const [lo, hi] = niceDomain(vals, 2);
+  const step = hi - lo > 14 ? 4 : 2;
+  const x = (d) => pad.l + ((d - 1) / (NDAYS - 1)) * (W - pad.l - pad.r);
+  const y = (v) => pad.t + ((hi - v) / (hi - lo)) * (H - pad.t - pad.b);
+
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `Daily ${METRIC[m]} temperature for each day of ${MON}, ${win[0]} to ${win.at(-1)}, with ${picked.join(", ")} highlighted` });
+
+  for (let v = lo; v <= hi; v += step) {
+    el("line", { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    el("text", { x: pad.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = `${v}°`;
+  }
+  for (const d of [1, 5, 10, 15, 20, 25, NDAYS]) {
+    el("text", { x: x(d), y: H - 8, "text-anchor": "middle" }, svg).textContent = d === 1 ? `1 ${MON3}` : d;
+  }
+
+  const path = (series) => {
+    let p = "", pen = false;
+    series.forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      p += `${pen ? "L" : "M"}${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`;
+      pen = true;
+    });
+    return p;
+  };
+
+  for (const yr of win) {
+    if (picked.includes(yr)) continue;
+    el("path", { d: path(col(yr, m)), fill: "none", stroke: "var(--ctx)", "stroke-width": 1.25,
+      "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  }
+
+  const labels = [];
+  for (const yr of picked) {
+    const sv = col(yr, m);
+    el("path", { d: path(sv), fill: "none", stroke: colorOf(yr), "stroke-width": 2.5,
+      "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+    const last = sv.findLastIndex((v) => v != null);
+    if (last < 0) continue;
+    el("circle", { cx: x(last + 1), cy: y(sv[last]), r: 4.5, fill: colorOf(yr), stroke: "var(--surface)", "stroke-width": 2 }, svg);
+    labels.push({ yr, x: x(last + 1) + 9, y: y(sv[last]) + 5 });
+  }
+  // Nudge end labels apart so lines finishing close together stay readable.
+  labels.sort((a, b) => a.y - b.y);
+  labels.forEach((l, i) => { if (i && l.y - labels[i - 1].y < 14) l.y = labels[i - 1].y + 14; });
+  for (const l of labels) el("text", { x: l.x, y: l.y, class: "lbl" }, svg).textContent = l.yr;
+
+  // Hover: crosshair snaps to the nearest day.
+  const cross = el("line", { y1: pad.t, y2: H - pad.b, stroke: "var(--ink-3)", "stroke-width": 1, "stroke-dasharray": "3 3", visibility: "hidden" }, svg);
+  const dots = picked.map((yr) => el("circle", { r: 5, fill: colorOf(yr), stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg));
+  const hit = el("rect", { x: pad.l - 10, y: 0, width: W - pad.l - pad.r + 20, height: H, fill: "transparent" }, svg);
+  const tip = makeTip();
+
+  const show = (ev) => {
+    const r = svg.getBoundingClientRect();
+    const px = ((ev.clientX - r.left) / r.width) * W;
+    const d = Math.min(NDAYS, Math.max(1, Math.round(1 + ((px - pad.l) / (W - pad.l - pad.r)) * (NDAYS - 1))));
+    const all = present(win.map((yr) => state.data.years[yr][d - 1][m]));
+    const rows = picked.map((yr) => ({ yr, v: state.data.years[yr][d - 1][m] }));
+    cross.setAttribute("x1", x(d)); cross.setAttribute("x2", x(d)); cross.setAttribute("visibility", "visible");
+    rows.forEach(({ v }, i) => {
+      if (v == null) { dots[i].setAttribute("visibility", "hidden"); return; }
+      dots[i].setAttribute("cx", x(d)); dots[i].setAttribute("cy", y(v)); dots[i].setAttribute("visibility", "visible");
+    });
+    const sorted = rows.slice().sort((a, b) => (b.v ?? -Infinity) - (a.v ?? -Infinity));
+    tip.innerHTML = `<div class="t">${d} ${MON}</div>` +
+      sorted.map(({ yr, v }) => `<div class="row"><span><span class="sw" style="background:${colorOf(yr)}"></span>${yr}</span><b>${f1(v)}°C</b></div>`).join("") +
+      `<div class="row"><span>${win[0]}–${win.at(-1)} average</span><b>${all.length ? f1(avg(all)) : "—"}°C</b></div>
+      <div class="row"><span>Range across years</span><b>${all.length ? `${f1(Math.min(...all))}–${f1(Math.max(...all))}` : "—"}°C</b></div>`;
+    tip.hidden = false;
+    const top = present(rows.map((r) => r.v));
+    placeTip(tip, host, (x(d) / W) * host.clientWidth, (y(top.length ? Math.max(...top) : avg(all)) / H) * svg.clientHeight);
+  };
+  hit.addEventListener("pointermove", show);
+  hit.addEventListener("pointerdown", show);
+  hit.addEventListener("pointerleave", () => {
+    tip.hidden = true; cross.setAttribute("visibility", "hidden");
+    for (const dot of dots) dot.setAttribute("visibility", "hidden");
+  });
+
+  host.replaceChildren(svg, tip);
+
+  const note = (yr) => (isProvisional(yr) ? (m === 0 ? " (no daily mean yet)" : ` (provisional, 1–${state.data.provisional[yr]} ${MON3})`) : "");
+  document.getElementById("daily-title").textContent = `Daily ${METRIC[m]}, day by day`;
+  document.getElementById("daily-sub").textContent =
+    `Highlighted years against the other ${MON}s from ${win[0]} to ${win.at(-1)}. Hover or tap to read a day.`;
+  document.getElementById("daily-key").innerHTML =
+    picked.map((yr) => `<span><i style="background:${colorOf(yr)}"></i>${yr}${note(yr)}</span>`).join("") +
+    `<span><i></i>Other years</span>`;
+}
+
+/* ---------- Ten-year range bars ---------- */
+function drawYearly() {
+  const host = document.getElementById("yearly");
+  const win = state.window, S = state.data.summary;
+  const W = host.clientWidth, H = 240;
+  const pad = { t: 10, r: 8, b: 28, l: 34 };
+  const [lo, hi] = niceDomain(win.flatMap((yr) => [S[yr].low, S[yr].high]), 2);
+  const y = (v) => pad.t + ((hi - v) / (hi - lo)) * (H - pad.t - pad.b);
+  const band = (W - pad.l - pad.r) / win.length;
+  const bw = Math.min(28, band * 0.42);
+
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `Average ${MON} low, mean and high for ${win[0]} to ${win.at(-1)}` });
+  for (let v = lo; v <= hi; v += 2) {
+    el("line", { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
+    el("text", { x: pad.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = `${v}°`;
+  }
+  const tip = makeTip();
+
+  win.forEach((yr, i) => {
+    const s = S[yr], cx = pad.l + band * (i + 0.5), on = state.picked.includes(yr);
+    const g = el("g", { tabindex: 0, role: "button", "aria-pressed": String(on), "aria-label": `Highlight ${yr}`, style: "cursor:pointer;outline:none" }, svg);
+    el("rect", { x: cx - band / 2, y: 0, width: band, height: H, fill: "transparent" }, g);
+    el("rect", { x: cx - bw / 2, y: y(s.high), width: bw, height: Math.max(2, y(s.low) - y(s.high)), rx: 4,
+      fill: on ? colorOf(yr) : "var(--ctx)" }, g);
+    if (s.mean != null) {
+      el("line", { x1: cx - bw / 2 - 4, x2: cx + bw / 2 + 4, y1: y(s.mean), y2: y(s.mean),
+        stroke: on ? "var(--ink)" : "var(--ink-2)", "stroke-width": 2, "stroke-linecap": "round" }, g);
+    }
+    const t = el("text", { x: cx, y: H - 8, "text-anchor": "middle" }, g);
+    t.textContent = band < 46 ? `’${yr.slice(2)}` : yr;
+    if (on) t.setAttribute("class", "lbl");
+
+    const show = () => {
+      tip.innerHTML = `<div class="t">${MON} ${yr}${isProvisional(yr) ? ` (1–${state.data.provisional[yr]} ${MON3}, provisional)` : s.count < monthLen(yr) ? " (to date)" : ""}</div>
+        <div class="row"><span>Average high</span><b>${f1(s.high)}°C</b></div>
+        <div class="row"><span>Average mean</span><b>${f1(s.mean)}°C</b></div>
+        <div class="row"><span>Average low</span><b>${f1(s.low)}°C</b></div>`;
+      tip.hidden = false;
+      placeTip(tip, host, (cx / W) * host.clientWidth, (y(s.high) / H) * svg.clientHeight);
+    };
+    g.addEventListener("pointerenter", show);
+    g.addEventListener("focus", show);
+    g.addEventListener("pointerleave", () => (tip.hidden = true));
+    g.addEventListener("blur", () => (tip.hidden = true));
+    g.addEventListener("click", (e) => pick(yr, isAdditive(e)));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(yr, isAdditive(e)); } });
+  });
+  host.replaceChildren(svg, tip);
+}
+
+/* ---------- 1884–present history ---------- */
+function drawHistory() {
+  const host = document.getElementById("history");
+  const S = state.data.summary, ranked = state.data.ranked;
+  const yrs = ranked.slice().sort();
+  const first = Number(yrs[0]), last = Number(yrs.at(-1));
+  const W = host.clientWidth, H = 190;
+  const pad = { t: 12, r: 14, b: 28, l: 34 };
+  const [lo, hi] = niceDomain(yrs.map((yr) => S[yr].mean), 1);
+  const x = (yr) => pad.l + ((yr - first) / (last - first)) * (W - pad.l - pad.r);
+  const y = (v) => pad.t + ((hi - v) / (hi - lo)) * (H - pad.t - pad.b);
+
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `Average ${MON} mean temperature for every year from ${first} to ${last}` });
+  const w0 = Number(state.window[0]), w1 = Number(state.window.at(-1));
+  el("rect", { x: x(w0) - 3, y: pad.t, width: x(w1) - x(w0) + 6, height: H - pad.t - pad.b, fill: "var(--window)", rx: 3 }, svg);
+  for (let v = lo; v <= hi; v += 1) {
+    el("line", { x1: pad.l, x2: W - pad.r, y1: y(v), y2: y(v), stroke: "var(--grid)" }, svg);
+    el("text", { x: pad.l - 8, y: y(v) + 4, "text-anchor": "end" }, svg).textContent = `${v}°`;
+  }
+  const decadeStep = W < 520 ? 40 : 20;
+  for (let d = Math.ceil(first / decadeStep) * decadeStep; d <= last; d += decadeStep) {
+    el("text", { x: x(d), y: H - 8, "text-anchor": "middle" }, svg).textContent = d;
+  }
+
+  // Break the line across the 1940–1946 gap rather than bridging it.
+  let p = "", prev = null;
+  for (const yr of yrs) {
+    const n = Number(yr);
+    p += `${prev != null && n - prev === 1 ? "L" : "M"}${x(n).toFixed(1)},${y(S[yr].mean).toFixed(1)}`;
+    prev = n;
+  }
+  el("path", { d: p, fill: "none", stroke: "var(--ink-3)", "stroke-width": 1.5, "stroke-linejoin": "round" }, svg);
+
+  const dotted = state.picked.filter((yr) => ranked.includes(yr));
+  for (const yr of dotted) {
+    el("circle", { cx: x(Number(yr)), cy: y(S[yr].mean), r: 4.5, fill: colorOf(yr), stroke: "var(--surface)", "stroke-width": 2 }, svg);
+  }
+
+  const cross = el("circle", { r: 4, fill: "var(--ink)", stroke: "var(--surface)", "stroke-width": 2, visibility: "hidden" }, svg);
+  const hit = el("rect", { x: pad.l, y: 0, width: W - pad.l - pad.r, height: H, fill: "transparent" }, svg);
+  const tip = makeTip();
+  const show = (ev) => {
+    const r = svg.getBoundingClientRect();
+    const px = ((ev.clientX - r.left) / r.width) * W;
+    const target = first + ((px - pad.l) / (W - pad.l - pad.r)) * (last - first);
+    const yr = yrs.reduce((a, b) => (Math.abs(b - target) < Math.abs(a - target) ? b : a));
+    const v = S[yr].mean;
+    cross.setAttribute("cx", x(Number(yr))); cross.setAttribute("cy", y(v)); cross.setAttribute("visibility", "visible");
+    tip.innerHTML = `<div class="t">${MON} ${yr}</div>
+      <div class="row"><span>Average mean</span><b>${f1(v)}°C</b></div>
+      <div class="row"><span>Rank (warmest = 1)</span><b>${ranked.indexOf(yr) + 1} of ${ranked.length}</b></div>`;
+    tip.hidden = false;
+    placeTip(tip, host, (x(Number(yr)) / W) * host.clientWidth, (y(v) / H) * svg.clientHeight);
+  };
+  hit.addEventListener("pointermove", show);
+  hit.addEventListener("pointerdown", show);
+  hit.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  host.replaceChildren(svg, tip);
+
+  const missing = state.picked.filter((yr) => !ranked.includes(yr));
+  document.getElementById("hist-sub").textContent =
+    `Average daily mean for each ${MON} on record. The shaded band is ${state.window[0]}–${state.window.at(-1)}; ` +
+    `dots mark the highlighted years.${missing.length ? ` ${missing.join(", ")} has no daily mean yet, so it isn't plotted here.` : ""}`;
+}
+
+/* ---------- Text: lede, stats, table ---------- */
+function drawText() {
+  const S = state.data.summary, ranked = state.data.ranked, sel = state.year, s = S[sel];
+  const latest = state.data.latestComplete, top = ranked.slice(0, 5);
+  const recentTop = top.filter((yr) => state.window.includes(yr)).length;
+  const ord = (n) => n + ((n % 100 >= 11 && n % 100 <= 13) ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] ?? "th"));
+  const prov = Object.keys(state.data.provisional);
+  const through = (yr) => `1–${state.data.provisional[yr]} ${MON3}`;
+
+  // A provisional month only has highs, so rank it by average high instead.
+  const byHigh = Object.keys(S).filter((yr) => !isProvisional(yr) && S[yr].count >= NDAYS - 3 && S[yr].high != null)
+    .sort((a, b) => S[b].high - S[a].high);
+  const highRank = (yr) => byHigh.filter((o) => S[o].high > S[yr].high).length + 1;
+
+  document.getElementById("lede").innerHTML =
+    `${ranked[0] === latest ? `<strong>${MON} ${latest} was the warmest ${MON} in ${ranked.length} years of records</strong>, ` +
+      `averaging ${f1(S[latest].mean)}°C.` : `The warmest ${MON} on record is <strong>${ranked[0]}</strong> at ${f1(S[ranked[0]].mean)}°C.`}
+     ${recentTop} of the five warmest ${MON}s fell in the last ten years.` +
+    prov.map((yr) => ` ${MON} ${yr} is still in progress: daily highs have averaged <strong>${f1(S[yr].high)}°C</strong>
+      over ${through(yr)} (provisional).`).join("");
+
+  let first;
+  if (s.mean != null) {
+    const rank = ranked.indexOf(sel) + 1;
+    const rankText = rank ? `${rank === 1 ? "Warmest" : `${ord(rank)} warmest`} of ${ranked.length}` : "Incomplete month";
+    first = `<div class="stat"><span class="k">${MON3} ${sel} average</span><span class="v">${f1(s.mean)}<small>°C</small></span><span class="n">${rankText}</span></div>`;
+  } else {
+    first = `<div class="stat"><span class="k">${MON3} ${sel} average high</span><span class="v">${f1(s.high)}<small>°C</small></span>` +
+      `<span class="n">${highRank(sel) === 1 ? "Highest" : `${ord(highRank(sel))} highest`} of ${byHigh.length + 1} so far</span></div>`;
+  }
+  const span = isProvisional(sel) ? `${through(sel)}, provisional` : `${s.count} days recorded`;
+  document.getElementById("stats").innerHTML = first + `
+    <div class="stat"><span class="k">Hottest day</span><span class="v">${f1(s.peak)}<small>°C</small></span><span class="n">${s.peakDay} ${MON}</span></div>
+    <div class="stat"><span class="k">Coolest night</span><span class="v">${f1(s.trough)}<small>°C</small></span><span class="n">${s.troughDay} ${MON}</span></div>
+    <div class="stat"><span class="k">Average high / low</span><span class="v">${f1(s.high)}<small> / ${f1(s.low)}°C</small></span><span class="n">${span}</span></div>`;
+
+  const days = state.data.years[sel];
+  document.getElementById("table-title").textContent =
+    `Daily readings, ${MON} ${sel}${isProvisional(sel) ? " (provisional, no daily mean yet)" : ""}`;
+  document.getElementById("table").innerHTML =
+    `<thead><tr><th>Day</th><th>Mean °C</th><th>High °C</th><th>Low °C</th></tr></thead><tbody>` +
+    days.slice(0, monthLen(sel)).map((r, i) => `<tr><td>${i + 1} ${MON3}</td><td>${f1(r[0])}</td><td class="${r[1] === s.peak ? "hot" : ""}">${f1(r[1])}</td><td>${f1(r[2])}</td></tr>`).join("") +
+    `</tbody>`;
+}
+
+function drawAll() {
+  const noMean = !state.picked.some(hasMean);
+  for (const b of document.querySelectorAll("button.year")) {
+    const on = state.picked.includes(b.dataset.y);
+    b.setAttribute("aria-pressed", String(on));
+    b.classList.toggle("primary", on && state.picked.length > 1 && b.dataset.y === state.year);
+    if (on) b.style.setProperty("--c", colorOf(b.dataset.y));
+    else b.style.removeProperty("--c");
+  }
+  for (const b of document.querySelectorAll("button.metric")) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.m) === state.metric));
+    b.disabled = noMean && b.dataset.m === "0";
+    b.title = b.disabled ? `No daily mean for ${MON} ${state.picked.join(", ")} yet` : "";
+  }
+  drawText(); drawDaily(); drawYearly(); drawHistory();
+}
+
+function buildYearChips() {
+  const group = document.getElementById("years");
+  for (const n of group.querySelectorAll("button.year, .hint")) n.remove();
+  for (const yr of state.window) {
+    const b = document.createElement("button");
+    b.className = "chip year";
+    b.id = `y-${yr}`;
+    b.dataset.y = yr;
+    b.textContent = yr;
+    b.addEventListener("click", (e) => pick(yr, isAdditive(e)));
+    group.appendChild(b);
+  }
+  const hint = document.createElement("span");
+  hint.className = "hint";
+  hint.textContent = "Ctrl/⌘-click to compare";
+  group.appendChild(hint);
+}
+
+function showMonth(all, month) {
+  MONTH = month;
+  MON = MONTHS[month - 1];
+  MON3 = MON.slice(0, 3);
+  NDAYS = new Date(Date.UTC(2000, month, 0)).getUTCDate();
+  for (const b of document.querySelectorAll("button.month")) {
+    b.setAttribute("aria-pressed", String(Number(b.dataset.m) === month));
+  }
+  const view = monthView(all, month);
+  const first = Object.keys(view.years).sort()[0];
+  document.title = `Hong Kong ${MON}s`;
+  document.getElementById("h1").textContent = `Hong Kong ${MON}s`;
+  document.getElementById("yearly-title").textContent = `${MON}s side by side`;
+  document.getElementById("hist-title").textContent = `Every ${MON} since ${first}`;
+  state.metric = 0;
+  for (const b of document.querySelectorAll("button.year")) b.remove(); // so pick() doesn't draw yet
+  prepare(view);
+  buildYearChips();
+  drawAll();
+}
+
+async function start() {
+  const src = document.getElementById("source");
+  let all;
+  try {
+    const res = await fetch(DATA_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    all = decode(await res.json());
+  } catch (e) {
+    src.textContent = "No data";
+    document.getElementById("lede").textContent = `Couldn't load the temperature data from ${DATA_URL} (${e.message}).`;
+    return;
+  }
+  src.textContent = `Data as of ${all.fetched}`;
+
+  const asked = Number(new URLSearchParams(location.search).get("m"));
+  const months = document.getElementById("months");
+  MONTHS.forEach((name, i) => {
+    const b = document.createElement("button");
+    b.className = "chip month";
+    b.dataset.m = i + 1;
+    b.textContent = name.slice(0, 3);
+    b.title = name;
+    b.addEventListener("click", () => {
+      if (i + 1 === MONTH) return;
+      history.replaceState(null, "", `?m=${i + 1}`);
+      showMonth(all, i + 1);
+    });
+    months.appendChild(b);
+  });
+  for (const b of document.querySelectorAll("button.metric")) {
+    b.addEventListener("click", () => { state.metric = Number(b.dataset.m); drawAll(); });
+  }
+  showMonth(all, asked >= 1 && asked <= 12 ? asked : defaultMonth(all));
+
+  let w = 0;
+  new ResizeObserver(() => {
+    const nw = document.getElementById("daily").clientWidth;
+    if (nw !== w) { w = nw; drawDaily(); drawYearly(); drawHistory(); }
+  }).observe(document.querySelector(".page"));
+}
+start();
+</script>
+</body>
+</html>
