@@ -1,4 +1,7 @@
 User-agent: *
+Disallow: /admin/
+Disallow: /admin-backup/
+Disallow: /db-dump/
 Allow: /
 
 Sitemap: https://www.saxrag.com/sitemap.xml

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Sign in · saxrag admin</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: #f3f4f6; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #111827; font-size: 14px; }
+    button { font: inherit; cursor: pointer; }
+    [hidden] { display: none !important; }
+
+    /* ---------- login ---------- */
+    #login { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .card { width: 100%; max-width: 360px; background: #fff; border: 1px solid #e5e7eb;
+            border-radius: 10px; padding: 32px 28px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .card h1 { font-size: 20px; margin: 0 0 4px; }
+    .sub { color: #6b7280; margin: 0 0 24px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+    input { width: 100%; padding: 10px 12px; font-size: 15px; border: 1px solid #d1d5db; border-radius: 6px; margin: 0 0 16px; }
+    input:focus { outline: 2px solid #2563eb; outline-offset: -1px; border-color: #2563eb; }
+    .primary { width: 100%; padding: 11px; font-size: 15px; font-weight: 600; color: #fff; background: #2563eb;
+               border: 0; border-radius: 6px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    .primary:disabled { background: #60a5fa; cursor: wait; }
+    .foot { margin-top: 18px; font-size: 12px; color: #9ca3af; text-align: center; }
+
+    .spin { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+            border-radius: 50%; animation: s .7s linear infinite; flex: none; }
+    .spin.big { width: 36px; height: 36px; border-width: 3px; border-color: #dbeafe; border-top-color: #2563eb; }
+    @keyframes s { to { transform: rotate(360deg); } }
+
+    /* ---------- dashboard ---------- */
+    #dash { display: flex; min-height: 100vh; }
+    nav { width: 210px; background: #111827; color: #9ca3af; padding: 20px 12px; flex: none; }
+    nav .brand { color: #fff; font-weight: 700; font-size: 16px; padding: 0 10px 20px; }
+    nav a { display: block; color: inherit; text-decoration: none; padding: 8px 10px; border-radius: 6px; }
+    nav a.on, nav a:hover { background: #1f2937; color: #fff; }
+    .main { flex: 1; min-width: 0; padding: 24px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .top h2 { margin: 0; font-size: 20px; }
+    .who { color: #6b7280; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .ok { background: #dcfce7; color: #166534; } .warn { background: #fef3c7; color: #92400e; } .bad { background: #fee2e2; color: #991b1b; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .stat, .panel { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; }
+    .stat { padding: 16px; }
+    .stat .k { color: #6b7280; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .stat .v { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .stat .d { font-size: 12px; color: #16a34a; margin-top: 2px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .panel { overflow: hidden; }
+    .panel h3 { margin: 0; padding: 14px 16px; font-size: 14px; border-bottom: 1px solid #e5e7eb;
+                display: flex; justify-content: space-between; align-items: center; }
+    .scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 16px; border-bottom: 1px solid #f3f4f6; white-space: nowrap; }
+    th { color: #6b7280; font-weight: 600; font-size: 12px; }
+    td.mono, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; }
+    .act { padding: 4px 10px; border: 1px solid #d1d5db; background: #fff; border-radius: 6px; font-size: 12px; }
+    .act:hover { background: #f9fafb; }
+    .act.blue { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    @media (max-width: 800px) {
+      #dash { flex-direction: column; }
+      nav { width: auto; display: flex; overflow-x: auto; padding: 10px; gap: 4px; }
+      nav .brand { padding: 8px 10px; }
+      .main { padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* ---------- loading overlay + payoff ---------- */
+    #overlay { position: fixed; inset: 0; z-index: 20; background: rgba(243,244,246,.96);
+               display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #374151; }
+    #rr { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; border: 0; background: #000; }
+  </style>
+</head>
+<body>
+
+  <!-- ================= LOGIN ================= -->
+  <section id="login">
+    <main class="card">
+      <h1>saxrag admin</h1>
+      <p class="sub">Sign in to manage the site.</p>
+      <!-- Password input has no name: it is never submitted or logged. -->
+      <form id="f" method="get" action="/admin/login" autocomplete="off">
+        <label for="u">Username</label>
+        <input id="u" name="user" type="text" required>
+        <label for="p">Password</label>
+        <input id="p" type="password" required>
+        <button class="primary" id="b" type="submit">Sign in</button>
+      </form>
+      <p class="foot">Authorised personnel only. Access is logged.</p>
+    </main>
+  </section>
+
+  <!-- ================= FAKE DASHBOARD (all data is made up) ================= -->
+  <section id="dash" hidden>
+    <nav>
+      <div class="brand">saxrag admin</div>
+      <a href="#" class="on">Dashboard</a>
+      <a href="#" data-rr="Loading users…">Users</a>
+      <a href="#" data-rr="Loading payments…">Payments</a>
+      <a href="#" data-rr="Connecting to database…">Database</a>
+      <a href="#" data-rr="Loading API keys…">API keys</a>
+      <a href="#" data-rr="Opening console…">Server console</a>
+      <a href="#" data-rr="Loading settings…">Settings</a>
+    </nav>
+
+    <div class="main">
+      <div class="top">
+        <h2>Dashboard</h2>
+        <div class="who">Signed in as <b id="who">admin</b> · <span class="pill ok">superuser</span></div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k">Registered users</div><div class="v">48,213</div><div class="d">+312 this week</div></div>
+        <div class="stat"><div class="k">Revenue (30d)</div><div class="v">$184,920</div><div class="d">+8.4%</div></div>
+        <div class="stat"><div class="k">Stored cards</div><div class="v">11,067</div><div class="d" style="color:#dc2626">PCI vault: unencrypted ⚠</div></div>
+        <div class="stat"><div class="k">Pending payouts</div><div class="v">$23,410</div><div class="d">3 awaiting approval</div></div>
+      </div>
+
+      <div class="grid">
+        <div class="panel">
+          <h3>Database backups <span class="pill warn">not encrypted</span></h3>
+          <div class="scroll"><table>
+            <tr><th>File</th><th>Size</th><th></th></tr>
+            <tr><td class="mono">prod-full-2026-12-21.sql.gz</td><td>4.2 GB</td><td><button class="act blue" data-rr="Preparing download…">Download</button></td></tr>
+            <tr><td class="mono">users-pii-export.csv</td><td>612 MB</td><td><button class="act blue" data-rr="Preparing download…">Download</button></td></tr>
+            <tr><td class="mono">payments-2026-q4.sql.gz</td><td>1.8 GB</td><td><button class="act blue" data-rr="Preparing download…">Download</button></td></tr>
+            <tr><td class="mono">wallet-seeds.bak</td><td>48 KB</td><td><button class="act blue" data-rr="Decrypting archive…">Download</button></td></tr>
+          </table></div>
+        </div>
+
+        <div class="panel">
+          <h3>API keys &amp; secrets</h3>
+          <div class="scroll"><table>
+            <tr><th>Name</th><th>Value</th><th></th></tr>
+            <tr><td>Payment gateway (live)</td><td class="mono">pk_live_••••••••••••7f3a</td><td><button class="act" data-rr="Verifying 2FA…">Reveal</button></td></tr>
+            <tr><td>Cloud root access key</td><td class="mono">AK••••••••••••Q2WX</td><td><button class="act" data-rr="Verifying 2FA…">Reveal</button></td></tr>
+            <tr><td>DB root password</td><td class="mono">••••••••••••</td><td><button class="act" data-rr="Verifying 2FA…">Reveal</button></td></tr>
+            <tr><td>SSH deploy key</td><td class="mono">ssh-ed25519 ••••••••</td><td><button class="act" data-rr="Verifying 2FA…">Reveal</button></td></tr>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Recent sign-ups <button class="act" data-rr="Exporting 48,213 users…">Export all (CSV)</button></h3>
+        <div class="scroll"><table>
+          <tr><th>User</th><th>Email</th><th>Plan</th><th>Balance</th><th>Last IP</th><th></th></tr>
+          <tr><td>j.chen</td><td>j.chen@example.com</td><td><span class="pill ok">Pro</span></td><td>$2,410.00</td><td class="mono">203.0.113.24</td><td><button class="act" data-rr="Loading user…">Impersonate</button></td></tr>
+          <tr><td>mwilliams</td><td>m.williams@example.net</td><td><span class="pill ok">Pro</span></td><td>$918.50</td><td class="mono">198.51.100.7</td><td><button class="act" data-rr="Loading user…">Impersonate</button></td></tr>
+          <tr><td>priya_k</td><td>priya.k@example.org</td><td><span class="pill warn">Trial</span></td><td>$0.00</td><td class="mono">192.0.2.181</td><td><button class="act" data-rr="Loading user…">Impersonate</button></td></tr>
+          <tr><td>tom.h</td><td>tom.h@example.com</td><td><span class="pill ok">Enterprise</span></td><td>$14,002.75</td><td class="mono">203.0.113.90</td><td><button class="act" data-rr="Loading user…">Impersonate</button></td></tr>
+          <tr><td>lucia.r</td><td>lucia.r@example.net</td><td><span class="pill bad">Suspended</span></td><td>$37.20</td><td class="mono">198.51.100.66</td><td><button class="act" data-rr="Loading user…">Impersonate</button></td></tr>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="overlay" hidden><div class="spin big"></div><div id="msg">Loading…</div></div>
+
+  <script>
+    var RR = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&controls=0&loop=1&playlist=dQw4w9WgXcQ';
+    var $ = function (id) { return document.getElementById(id); };
+    var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+    function overlay(text) { $('msg').textContent = text; $('overlay').hidden = false; }
+
+    // Step 1: "sign in" -> spinner -> fake dashboard
+    $('f').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var b = $('b');
+      b.disabled = true;
+      b.innerHTML = '<span class="spin"></span><span>Authenticating…</span>';
+
+      // Records the attempt (and gets the IP banned). Sends no form data.
+      try { fetch('/admin/login?js=1', { mode: 'no-cors', redirect: 'manual', keepalive: true }); } catch (_) {}
+
+      await sleep(1100);
+      b.lastChild.textContent = 'Loading dashboard…';
+      await sleep(900);
+
+      $('who').textContent = $('u').value.trim().slice(0, 32) || 'admin';
+      document.title = 'Dashboard · saxrag admin';
+      $('login').hidden = true;
+      $('dash').hidden = false;
+    });
+
+    // Step 2: any juicy click -> spinner while the video loads underneath -> reveal.
+    // The iframe is created inside the click handler so the browser allows audio.
+    var rolled = false;
+    document.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-rr]');
+      if (!t) return;
+      e.preventDefault();
+      if (rolled) return;
+      rolled = true;
+
+      overlay(t.getAttribute('data-rr'));
+      var f = document.createElement('iframe');
+      f.id = 'rr';
+      f.allow = 'autoplay; encrypted-media; fullscreen';
+      f.referrerPolicy = 'strict-origin-when-cross-origin'; // YouTube refuses embeds without a Referer
+      f.src = RR;
+      document.body.appendChild(f);
+
+      var shown = false;
+      var reveal = function () {
+        if (shown) return;
+        shown = true;
+        $('dash').hidden = true;
+        $('overlay').hidden = true;
+        document.title = 'Never gonna give you up';
+      };
+      f.addEventListener('load', function () { setTimeout(reveal, 700); });
+      setTimeout(reveal, 6000); // fallback if load never fires
+    });
+  </script>
+</body>
+</html>
