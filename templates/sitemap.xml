@@ -9,7 +9,7 @@
     </url>
     {%- endfor %}
     {#- Pages served from static/, which Zola doesn't list on its own. #}
-    {%- for path in ["utils/hko.html", "utils/asiamiles.html", "utils/cxreward.html"] %}
+    {%- for path in ["utils/hko.html", "utils/asiamiles.html", "utils/cxreward.html", "utils/hkia_gate.html"] %}
     <url>
         <loc>{{ get_url(path=path) | escape_xml | safe }}</loc>
     </url>
