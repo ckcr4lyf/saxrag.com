@@ -1,0 +1,10 @@
+{#- An image on the R2 bucket, served as AVIF with the original as fallback.
+    src: bucket path of the original, e.g. "hunchun/tunnel.jpg"; the .avif sits next to it.
+    avif={false} when there is no .avif (it came out larger than the original).
+    full={true} links the image to the full-resolution original (the AVIF of a photo is downsized).
+    Upload with scripts/pic-upload.sh. -#}
+{% component pic(src, alt="", height=0, avif=true, full=false) %}
+{%- set url = "https://saxrag.com/bucket/" ~ src -%}
+{%- set ext = "." ~ src | split(pat=".") | last -%}
+{% if full %}<a href="{{ url }}">{% endif %}<picture>{% if avif %}<source srcset="{{ url | replace(from=ext, to='.avif') }}" type="image/avif">{% endif %}<img src="{{ url }}"{% if alt %} alt="{{ alt }}"{% endif %}{% if height %} height="{{ height }}"{% endif %} loading="lazy"></picture>{% if full %}</a>{% endif %}
+{%- endcomponent pic %}
