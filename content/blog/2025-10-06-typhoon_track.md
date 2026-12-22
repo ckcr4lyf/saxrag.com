@@ -26,13 +26,13 @@ Unfortunately, it seems they only provide the latest snapshot of the trajectory 
 <tr>
 <td>
 <figure>
-{{ <pic src="typhoon/ragasa_2025-09-19T22_17_26.png" height={500} alt="HKO typhoon track map for Ragasa on 20 September 2025, showing the storm south of Hong Kong with a forecast path curving toward the city" /> }}
+{{ <pic src="typhoon/ragasa_2025-09-19T22_17_26.png" width={394} height={500} alt="HKO typhoon track map for Ragasa on 20 September 2025, showing the storm south of Hong Kong with a forecast path curving toward the city" /> }}
 <figcaption>Prediction as of 20th September 2025 ~0617hrs HKT</figcaption>
 </figure>
 </td>
 <td>
 <figure>
-{{ <pic src="typhoon/ragasa_2025-09-23T21_18_02.png" height={500} alt="HKO typhoon track map for Ragasa on 24 September 2025, with the forecast path shifted closer to Hong Kong than the earlier prediction" /> }}
+{{ <pic src="typhoon/ragasa_2025-09-23T21_18_02.png" width={394} height={500} alt="HKO typhoon track map for Ragasa on 24 September 2025, with the forecast path shifted closer to Hong Kong than the earlier prediction" /> }}
 <figcaption>Prediction as of 24th September 2025 ~0518hrs HKT</figcaption>
 </figure>
 </td>
