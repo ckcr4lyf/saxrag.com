@@ -12,7 +12,7 @@ Although I don't have nearly as many spirits or fancy glassware, I like to exper
 
 ### Soju Espresso Martini
 
-[{{ <pic src="SojuEspressoMartini.jpg" alt="Soju Espresso Martini" /> }}](https://saxrag.com/bucket/SojuEspressoMartini.jpg)
+[{{ <pic src="SojuEspressoMartini.jpg" width={546} height={969} alt="Soju Espresso Martini" eager={true} /> }}](https://saxrag.com/bucket/SojuEspressoMartini.jpg)
 
 A variation of the classic Espresso Martini without Vodka or Coffee Liqueur, it's less expensive to make but still extremely flavourful and tasty.
 

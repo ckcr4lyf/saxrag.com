@@ -7,7 +7,8 @@
 # Photos (jpg/jpeg/heic) are auto-rotated and capped at 1600px on the long edge;
 # screenshots (png) keep full size and 4:4:4 colour so text stays sharp.
 # The original is never overwritten; the AVIF is (so re-running re-encodes it).
-# Prints the {{ <pic ... /> }} line for each image, to paste into the post.
+# Prints the {{ <pic ... /> }} line for each image, to paste into the post;
+# fill in its alt (say what's in the picture and where, no double quotes).
 set -euo pipefail
 
 REMOTE="r2demo:assets"
@@ -50,7 +51,8 @@ for f in "$@"; do
     extra=" avif={false}"
   fi
   $photo && extra="$extra full={true}"
-  lines+=("{{ <pic src=\"$prefix$name\"$extra /> }}")
+  read -r w h < <(magick "$f" -auto-orient -format '%w %h\n' info:)
+  lines+=("{{ <pic src=\"$prefix$name\" width={$w} height={$h}$extra alt=\"\" /> }}")
 done
 
 printf '%s\n' "${lines[@]}"
