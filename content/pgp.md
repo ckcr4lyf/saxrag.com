@@ -28,7 +28,7 @@ Lastly, let's look at **Twitter**. Similar to the above two scenarios, some Twit
 
 In fact, this is exactly what happened in 2020, when over a 100 high profile accounts were hijacked to post cryptocurrency scams. These tweets appeared to be authored by these prominent public figures, with nothing out of the ordinary about them (apart from the obviously suspicious scammy nature of them). This attack happened by targeting Twitter directly, so it didn't matter what precautions an individual user took, since Twitter has ultimate control of the account.
 
-![Example of Bill Gates hijacked tweet](/assets/images/pgp/twitter.png)
+{{ <pic src="pgp/twitter.png" alt="Example of Bill Gates hijacked tweet" /> }}
 *A tweet from Bill Gates's account during the Twitter hack*
 
 ## Digital Signatures
@@ -52,7 +52,7 @@ This poses a problem - how does Alice send the public key she generated to Bob? 
 
 A common compromise is to exchange keys digitally anyway, for instance via E-Mail. But until you've met them in person, you mark the key as unverified - so can at least begin to communicate with the second party. Later on, when you meet them in real life and verify keys, you can mark it as verified, which can then give confidence in future messages.
 
-![Key acceptance options in Thunderbird](/assets/images/pgp/thunderbird.png)
+{{ <pic src="pgp/thunderbird.png" alt="Key acceptance options in Thunderbird" /> }}
 *Key acceptance options in [Thunderbird](https://www.thunderbird.net/), a popular open source email client*
 
 ### Free Beer
