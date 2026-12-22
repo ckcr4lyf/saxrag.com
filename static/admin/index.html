@@ -175,7 +175,7 @@
       b.disabled = true;
       b.innerHTML = '<span class="spin"></span><span>Authenticating…</span>';
 
-      // Records the attempt (and gets the IP banned). Sends no form data.
+      // Records the attempt (one scanner strike). Sends no form data.
       try { fetch('/admin/login?js=1', { mode: 'no-cors', redirect: 'manual', keepalive: true }); } catch (_) {}
 
       await sleep(1100);
